@@ -1,0 +1,106 @@
+# MySQL Configuration Optimized for RADIUS Workload
+# Tuned for high-frequency INSERT/UPDATE operations typical in RADIUS accounting
+
+[mysqld]
+# Basic settings
+default-storage-engine = InnoDB
+character-set-server = utf8mb4
+collation-server = utf8mb4_unicode_ci
+
+# Connection settings
+max_connections = 500
+max_connect_errors = 10000
+back_log = 500
+thread_cache_size = 50
+thread_stack = 256K
+
+# Query cache (disabled for high write workload)
+query_cache_type = 0
+query_cache_size = 0
+
+# Buffer pool settings (adjust based on available RAM)
+innodb_buffer_pool_size = 512M
+innodb_buffer_pool_instances = 1
+innodb_buffer_pool_chunk_size = 128M
+
+# InnoDB settings for high-write workload
+innodb_log_file_size = 128M
+innodb_log_buffer_size = 64M
+innodb_flush_log_at_trx_commit = 2
+innodb_flush_method = O_DIRECT
+innodb_file_per_table = 1
+innodb_open_files = 400
+
+# Performance settings
+innodb_io_capacity = 200
+innodb_io_capacity_max = 400
+innodb_read_io_threads = 4
+innodb_write_io_threads = 4
+innodb_thread_concurrency = 0
+
+# Table settings
+tmp_table_size = 64M
+max_heap_table_size = 64M
+bulk_insert_buffer_size = 16M
+myisam_sort_buffer_size = 64M
+
+# Network settings
+max_allowed_packet = 64M
+net_buffer_length = 16K
+wait_timeout = 28800
+interactive_timeout = 28800
+
+# Binary logging (for replication)
+log_bin = mysql-bin
+binlog_format = ROW
+binlog_cache_size = 1M
+max_binlog_size = 100M
+expire_logs_days = 7
+
+# Slow query log
+slow_query_log = 1
+slow_query_log_file = /var/log/mysql/slow.log
+long_query_time = 2
+log_queries_not_using_indexes = 0
+
+# Error log
+log_error = /var/log/mysql/error.log
+log_warnings = 2
+
+# RADIUS-specific optimizations
+# Accounting table partitioning support
+partition = ON
+
+# Optimize for INSERT operations
+concurrent_insert = 2
+delayed_insert_limit = 100
+delayed_insert_timeout = 300
+delayed_queue_size = 1000
+
+# Key buffer for MyISAM tables (if any)
+key_buffer_size = 32M
+read_buffer_size = 2M
+read_rnd_buffer_size = 4M
+sort_buffer_size = 4M
+
+# Group commit optimization
+binlog_group_commit_sync_delay = 0
+binlog_group_commit_sync_no_delay_count = 0
+
+# Disable unnecessary features
+performance_schema = OFF
+skip_name_resolve = 1
+
+# Security settings
+local_infile = 0
+
+[mysql]
+default-character-set = utf8mb4
+
+[mysqldump]
+quick
+lock-tables = false
+single-transaction = true
+
+[client]
+default-character-set = utf8mb4
